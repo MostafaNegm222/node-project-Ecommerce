@@ -109,6 +109,10 @@ exports.resetPassword = asyncCatch(async (req,res,next) => {
 
 
 exports.getProfile = asyncCatch(async (req,res,next) => {
+    // Only the owner or an admin may read a profile.
+    if (!req.user || (String(req.user._id) !== req.params.id && req.user.role !== "admin")) {
+      return next(new AppError("You are not allowed to view this profile",403))
+    }
     let user = await User.findById(req.params.id);
     if (
       !user ||
