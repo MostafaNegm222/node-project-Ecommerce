@@ -4,6 +4,8 @@
 
 A REST API for a small online store, built with Node.js, Express and MongoDB. It covers the parts every small shop backend needs: user accounts with email confirmation, role-based admin routes, and a product catalogue with search, filtering, sorting, pagination and image upload.
 
+> The branch `legacy-before-security-fixes` (tag `v1-before-security-fixes`) keeps the intentionally simpler original version of this API, from before the security fixes, for teaching.
+
 ## 2. Technologies and Versions
 
 - Node.js with Express ^5.2.1
