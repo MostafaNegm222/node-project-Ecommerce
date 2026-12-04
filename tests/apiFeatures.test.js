@@ -79,3 +79,27 @@ describe("ApiFeatures.sort / fields / pagination", () => {
     expect(lastCall(b, "limit")).toBe(5);
   });
 });
+
+describe("ApiFeatures hardening", () => {
+  test("drops unknown operators, $ keys and blocked fields", () => {
+    const q = fakeQuery();
+    new ApiFeatures(q, { "price[ne]": "1", "price[gte]": "5", isDeleted: "true", $where: "1", brand: "acme" }).filter();
+    expect(lastCall(q, "find")).toEqual({ price: { $gte: 5 }, brand: "acme" });
+  });
+  test("search escapes regex characters", () => {
+    const q = fakeQuery();
+    new ApiFeatures(q, { search: "(a+)+$" }).search();
+    expect(lastCall(q, "find").$or[1].name.$regex).toBe("\\(a\\+\\)\\+\\$");
+  });
+  test("pagination clamps page and limit", () => {
+    const q = fakeQuery();
+    new ApiFeatures(q, { page: "-2", limit: "100000" }).pagination();
+    expect(lastCall(q, "skip")).toBe(0);
+    expect(lastCall(q, "limit")).toBe(100);
+  });
+  test("fields cannot select blocked fields", () => {
+    const q = fakeQuery();
+    new ApiFeatures(q, { fields: "name,password,-price" }).fields();
+    expect(lastCall(q, "select")).toBe("name");
+  });
+});
